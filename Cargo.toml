@@ -1,0 +1,12 @@
+[package]
+name = "mod-orthocamera"
+version = "0.1.11-local.1"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "Local OrthoCamera port for Horizon"
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

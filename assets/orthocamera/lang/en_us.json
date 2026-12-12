@@ -1,0 +1,10 @@
+{
+  "key.orthocamera.toggle": "Toggle orthographic camera",
+  "key.orthocamera.scale_increase": "Increase scale",
+  "key.orthocamera.scale_decrease": "Decrease scale",
+  "key.orthocamera.fix_camera": "Fix camera",
+  "key.orthocamera.fixed_camera_rotate_up": "Rotate camera up",
+  "key.orthocamera.fixed_camera_rotate_down": "Rotate camera down",
+  "key.orthocamera.fixed_camera_rotate_left": "Rotate camera left",
+  "key.orthocamera.fixed_camera_rotate_right": "Rotate camera right"
+}

@@ -1,0 +1,38 @@
+id = "orthocamera"
+name = "OrthoCamera"
+version = "0.1.11-local.1"
+description = "Toggle a true orthographic view with zoom and fixed orientation."
+authors = ["DimasKama"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "2f4afad82ea2e74625f50afabc22793b6a943f9b"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+[[native.mixin]]
+id = "frame_settings"
+kind = "HEAD"
+target = "horizon_client::game::Game<'_>::render_frame"
+helper = "src/mixins/frame.rs"
+bindings = [{ name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "hide_border"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::screen_backgrounds::Game<'_>::border_draw"
+helper = "src/mixins/border.rs"
+
+[[native.mixin]]
+id = "world_projection"
+kind = "RETURN"
+target = "horizon_client_render::gfx::world_projection"
+helper = "src/mixins/world_projection.rs"
+bindings = [
+    { name = "value", ty = "Mat4", value = "$value" },
+    { name = "aspect", ty = "f32", value = "aspect" },
+]
