@@ -125,6 +125,48 @@ pub fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
     f(&mut state)
 }
 
+fn publish_settings(host: &dyn ClientHost, c: &Config) {
+    host.set_setting(ID, "enabled", &c.enabled.to_string());
+    host.set_setting(ID, "save_enabled_state", &c.save_enabled_state.to_string());
+    host.set_setting(ID, "hide_world_border", &c.hide_world_border.to_string());
+    host.set_setting(ID, "auto_third_person", &c.auto_third_person.to_string());
+    host.set_setting(ID, "fixed", &c.fixed.to_string());
+    host.set_setting(ID, "scale_x", &c.scale_x.to_string());
+    host.set_setting(ID, "scale_y", &c.scale_y.to_string());
+    host.set_setting(ID, "fixed_yaw", &c.fixed_yaw.to_string());
+    host.set_setting(ID, "fixed_pitch", &c.fixed_pitch.to_string());
+    host.set_setting(ID, "fixed_rotate_speed_y", &c.fixed_rotate_speed_y.to_string());
+    host.set_setting(ID, "fixed_rotate_speed_x", &c.fixed_rotate_speed_x.to_string());
+    host.set_setting(ID, "min_distance", &c.min_distance.to_string());
+    host.set_setting(ID, "max_distance", &c.max_distance.to_string());
+}
+pub fn change(host: &dyn ClientHost, key: &str) {
+    with_state(|state| {
+        if !state.loaded {
+            state.config = load(&host.instance_dir().join("config/orthocamera.json"));
+            state.loaded = true;
+        }
+        let c = &mut state.config;
+        match key {
+            "enabled" => c.enabled = host.setting_bool(key).unwrap_or(c.enabled),
+            "save_enabled_state" => c.save_enabled_state = host.setting_bool(key).unwrap_or(c.save_enabled_state),
+            "hide_world_border" => c.hide_world_border = host.setting_bool(key).unwrap_or(c.hide_world_border),
+            "auto_third_person" => c.auto_third_person = host.setting_bool(key).unwrap_or(c.auto_third_person),
+            "fixed" => c.fixed = host.setting_bool(key).unwrap_or(c.fixed),
+            "scale_x" => c.scale_x = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.scale_x),
+            "scale_y" => c.scale_y = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.scale_y),
+            "fixed_yaw" => c.fixed_yaw = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.fixed_yaw),
+            "fixed_pitch" => c.fixed_pitch = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.fixed_pitch),
+            "fixed_rotate_speed_y" => c.fixed_rotate_speed_y = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.fixed_rotate_speed_y),
+            "fixed_rotate_speed_x" => c.fixed_rotate_speed_x = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.fixed_rotate_speed_x),
+            "min_distance" => c.min_distance = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.min_distance),
+            "max_distance" => c.max_distance = host.setting_f64(key).map(|v| v as f32).unwrap_or(c.max_distance),
+            _ => return,
+        }
+        state.dirty = true;
+    });
+}
+
 pub fn update_frame(
     host: &mut dyn ClientHost,
     instance_dir: &Path,
@@ -135,6 +177,7 @@ pub fn update_frame(
     with_state(|state| {
         if !state.loaded {
             state.config = load(&path);
+            publish_settings(host, &state.config);
             state.loaded = true;
         }
         if world && host.playing() {
@@ -156,6 +199,7 @@ pub fn update_frame(
         }));
         if state.dirty {
             save(&path, &state.config)?;
+            publish_settings(host, &state.config);
             state.dirty = false;
         }
         Ok(())

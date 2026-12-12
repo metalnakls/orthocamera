@@ -1,0 +1,15 @@
+{
+  "orthocamera.setting.enabled": "Ортографическая камера",
+  "orthocamera.setting.save_enabled_state": "Запоминать режим камеры",
+  "orthocamera.setting.hide_world_border": "Скрыть границу мира",
+  "orthocamera.setting.auto_third_person": "Автоматический вид от третьего лица",
+  "orthocamera.setting.fixed": "Фиксированная камера",
+  "orthocamera.setting.scale_x": "Масштаб по горизонтали",
+  "orthocamera.setting.scale_y": "Масштаб по вертикали",
+  "orthocamera.setting.fixed_yaw": "Поворот",
+  "orthocamera.setting.fixed_pitch": "Наклон",
+  "orthocamera.setting.fixed_rotate_speed_y": "Шаг поворота",
+  "orthocamera.setting.fixed_rotate_speed_x": "Шаг наклона",
+  "orthocamera.setting.min_distance": "Ближняя плоскость",
+  "orthocamera.setting.max_distance": "Дальняя плоскость"
+}

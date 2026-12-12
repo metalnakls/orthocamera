@@ -6,5 +6,18 @@
   "key.orthocamera.fixed_camera_rotate_up": "Rotate camera up",
   "key.orthocamera.fixed_camera_rotate_down": "Rotate camera down",
   "key.orthocamera.fixed_camera_rotate_left": "Rotate camera left",
-  "key.orthocamera.fixed_camera_rotate_right": "Rotate camera right"
+  "key.orthocamera.fixed_camera_rotate_right": "Rotate camera right",
+  "orthocamera.setting.enabled": "Orthographic camera",
+  "orthocamera.setting.save_enabled_state": "Remember camera mode",
+  "orthocamera.setting.hide_world_border": "Hide world border",
+  "orthocamera.setting.auto_third_person": "Automatic third person",
+  "orthocamera.setting.fixed": "Fixed camera",
+  "orthocamera.setting.scale_x": "Horizontal scale",
+  "orthocamera.setting.scale_y": "Vertical scale",
+  "orthocamera.setting.fixed_yaw": "Yaw",
+  "orthocamera.setting.fixed_pitch": "Pitch",
+  "orthocamera.setting.fixed_rotate_speed_y": "Yaw step",
+  "orthocamera.setting.fixed_rotate_speed_x": "Pitch step",
+  "orthocamera.setting.min_distance": "Near plane",
+  "orthocamera.setting.max_distance": "Far plane"
 }
