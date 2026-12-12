@@ -73,6 +73,7 @@ impl Config {
         }
         if !self.min_distance.is_finite()
             || !self.max_distance.is_finite()
+            || !(self.max_distance - self.min_distance).is_finite()
             || self.max_distance - self.min_distance < 1.0
         {
             self.min_distance = defaults.min_distance;
@@ -136,12 +137,15 @@ pub fn update_frame(
             state.config = load(&path);
             state.loaded = true;
         }
-        if host.playing() {
+        if world && host.playing() {
             for (action, _) in KEYS {
                 while host.consume_click(ID, action) {
-                    state.apply_key(host, action, yaw, pitch);
+                    state.apply_key(action, yaw, pitch);
                 }
             }
+        }
+        if let Some(request) = state.camera_request(world, host.camera_type()) {
+            host.set_camera_type(request);
         }
         let c = &state.config;
         projection::publish((world && c.enabled).then_some(Lens {
@@ -159,20 +163,24 @@ pub fn update_frame(
 }
 
 impl State {
-    fn apply_key(&mut self, host: &dyn ClientHost, action: &str, yaw: f32, pitch: f32) {
+    // Apply this transition once, regardless of whether a key or the saved
+    // config enabled the lens. F5 remains free to change the view afterward.
+    fn camera_request(&mut self, world: bool, current: CameraType) -> Option<CameraType> {
+        if world && self.config.enabled && self.config.auto_third_person {
+            if self.previous_camera.is_none() {
+                self.previous_camera = Some(current);
+                return Some(CameraType::ThirdPersonBack);
+            }
+            None
+        } else {
+            self.previous_camera.take()
+        }
+    }
+
+    fn apply_key(&mut self, action: &str, yaw: f32, pitch: f32) {
         let c = &mut self.config;
         match action {
-            "toggle" => {
-                c.enabled = !c.enabled;
-                if c.auto_third_person {
-                    if c.enabled {
-                        self.previous_camera = Some(host.camera_type());
-                        host.set_camera_type(CameraType::ThirdPersonBack);
-                    } else if let Some(previous) = self.previous_camera.take() {
-                        host.set_camera_type(previous);
-                    }
-                }
-            }
+            "toggle" => c.enabled = !c.enabled,
             "scale_increase" if c.enabled => c.zoom(1.1),
             "scale_decrease" if c.enabled => c.zoom(1.0 / 1.1),
             "fix_camera" if c.enabled => {
@@ -229,6 +237,40 @@ mod tests {
         assert_eq!(c.scale_x, 10_000.0);
         c.rotate(-5.0, 100.0);
         assert_eq!((c.fixed_yaw, c.fixed_pitch), (355.0, 90.0));
+    }
+
+    #[test]
+    fn restored_ortho_enters_once_and_restores_the_original_camera() {
+        use CameraType::*;
+        let mut state = State::default();
+        state.config.enabled = true;
+        state.config.save_enabled_state = true;
+        assert_eq!(state.camera_request(false, FirstPerson), None);
+        assert_eq!(state.camera_request(true, FirstPerson), Some(ThirdPersonBack));
+        assert_eq!(state.camera_request(true, ThirdPersonFront), None);
+        state.apply_key("toggle", 0.0, 0.0);
+        assert_eq!(state.camera_request(true, ThirdPersonFront), Some(FirstPerson));
+        assert_eq!(state.camera_request(true, FirstPerson), None);
+    }
+
+    #[test]
+    fn leaving_the_world_releases_the_camera_and_reentry_recaptures_it() {
+        use CameraType::*;
+        let mut state = State::default();
+        state.apply_key("toggle", 0.0, 0.0);
+        assert_eq!(state.camera_request(true, ThirdPersonFront), Some(ThirdPersonBack));
+        assert_eq!(state.camera_request(false, ThirdPersonBack), Some(ThirdPersonFront));
+        assert_eq!(state.camera_request(true, FirstPerson), Some(ThirdPersonBack));
+    }
+
+    #[test]
+    fn an_overflowing_depth_span_falls_back_to_the_default_lens() {
+        let lens = Config {
+            min_distance: -f32::MAX,
+            max_distance: f32::MAX,
+            ..Default::default()
+        }.valid();
+        assert_eq!((lens.min_distance, lens.max_distance), (-1000., 1000.));
     }
 
     #[test]
